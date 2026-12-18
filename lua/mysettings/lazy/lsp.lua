@@ -1,7 +1,6 @@
 return {
-	"VonHeikemen/lsp-zero.nvim",
+	"neovim/nvim-lspconfig", -- server configs, used by Neovim's built-in vim.lsp.config
 	dependencies = {
-		"neovim/nvim-lspconfig", -- LSP configurations
 		"hrsh7th/cmp-nvim-lsp", -- LSP source for nvim-cmp
 		"hrsh7th/nvim-cmp", -- Autocompletion plugin
 		"L3MON4D3/LuaSnip", -- Snippets plugin
@@ -9,28 +8,17 @@ return {
 	lazy = true,
 	event = {
 		"BufReadPre",
+		"BufNewFile",
 	},
 	config = function()
 		local cmp = require("cmp")
-		local lsp_zero = require("lsp-zero")
 
-		lsp_zero.on_attach(function(client, bufnr)
-			-- see :help lsp-zero-keybindings
-			-- to learn the available actions
-			lsp_zero.default_keymaps({ buffer = bufnr })
-		end)
+		-- Advertise nvim-cmp completion capabilities to every server
+		vim.lsp.config("*", {
+			capabilities = require("cmp_nvim_lsp").default_capabilities(),
+		})
 
-		require("lspconfig").emmet_ls.setup({}) -- Emmet
-		-- require("lspconfig").tsserver.setup({})
-		require("lspconfig").lua_ls.setup({}) -- Lua
-		require("lspconfig").vimls.setup({}) -- Vim
-		require("lspconfig").jsonls.setup({}) -- JSON
-		require("lspconfig").html.setup({}) -- HTML
-		require("lspconfig").cssls.setup({}) -- CSS
-		require("lspconfig").jdtls.setup({
-			settings = {},
-		}) -- JAVA
-		require("lspconfig").pylsp.setup({
+		vim.lsp.config("pylsp", {
 			settings = {
 				pylsp = {
 					plugins = {
@@ -38,7 +26,19 @@ return {
 					},
 				},
 			},
-		}) -- Python
+		})
+
+		vim.lsp.enable({
+			"emmet_ls", -- Emmet
+			-- "ts_ls",
+			"lua_ls", -- Lua
+			"vimls", -- Vim
+			"jsonls", -- JSON
+			"html", -- HTML
+			"cssls", -- CSS
+			"jdtls", -- JAVA
+			"pylsp", -- Python
+		})
 
 		local cmp_select = { behavior = cmp.SelectBehavior.Select }
 

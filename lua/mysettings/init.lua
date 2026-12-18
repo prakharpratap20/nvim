@@ -13,10 +13,14 @@ function R(name)
 	require("plenary.reload").reload_module(name)
 end
 
--- Automatically open Netrw when starting Neovim without arguments
+-- Open the ~/Projects folder in Netrw when starting Neovim without arguments
 vim.api.nvim_create_autocmd("VimEnter", {
 	callback = function()
 		if vim.fn.argc() == 0 then
+			local projects = vim.fn.expand("~/Projects")
+			if vim.fn.isdirectory(projects) == 1 then
+				vim.cmd.cd(projects)
+			end
 			vim.cmd("Ex")
 		end
 	end,
